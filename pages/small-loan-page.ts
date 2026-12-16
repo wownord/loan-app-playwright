@@ -11,6 +11,7 @@ export class SmallLoanPage {
   readonly periodSlider: Locator;
   readonly monthlyPayment: Locator;
   readonly applyNowButton: Locator;
+  readonly errorMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
@@ -20,6 +21,8 @@ export class SmallLoanPage {
     this.periodSlider = page.getByTestId('ib-small-loan-calculator-field-period-slider');
     this.monthlyPayment = page.getByTestId('ib-small-loan-calculator-field-monthlyPayment');
     this.applyNowButton = page.getByTestId('id-small-loan-calculator-field-apply');
+    // shown only when the calculation request fails
+    this.errorMessage = page.getByTestId('id-small-loan-calculator-field-error');
   }
 
   // open the page and wait until the default monthly payment is calculated by the backend
@@ -27,6 +30,28 @@ export class SmallLoanPage {
     const calculation = this.waitForCalculation(500, 12);
     await this.page.goto(this.url);
     await calculation;
+  }
+
+  // URL pattern of the calculation request (used for mocks and waits)
+  static readonly LOAN_CALC_ROUTE = '**/api/loan-calc?amount=*&period=*';
+
+  // replace the backend answer for /api/loan-calc with a mocked response.
+  // Must be called BEFORE the action that sends the request (page.goto, fill, ...)
+  async mockLoanCalc(response: { status: number; body?: string }): Promise<void> {
+    await this.page.route(SmallLoanPage.LOAN_CALC_ROUTE, async (route) => {
+      await route.fulfill({
+        status: response.status,
+        contentType: 'application/json',
+        body: response.body ?? '',
+      });
+    });
+  }
+
+  // open the page and wait for the (possibly mocked) calculation response, whatever its status
+  async openAndWaitForCalculation(): Promise<void> {
+    const responsePromise = this.page.waitForResponse(SmallLoanPage.LOAN_CALC_ROUTE);
+    await this.page.goto(this.url);
+    await responsePromise;
   }
 
   // backend request: /api/loan-calc?amount=<amount>&period=<period>

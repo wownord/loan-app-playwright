@@ -13,6 +13,24 @@ Automated UI tests for the training application
 | 3 | Click **Apply Now** and check that the login form is opened | `tests/loan-critical-path.spec.ts` |
 | 4 | Enter credentials and check that the **Loan Details** page is opened | `tests/loan-critical-path.spec.ts` |
 
+## Tests with a mocked backend
+
+`tests/loan-calc-mocks.spec.ts` replaces the answer of `GET /api/loan-calc` with `page.route()`:
+
+| Mocked response | Expected UI (contract) | Actual |
+|---|---|---|
+| 200 `{"paymentAmountMonthly": 11.22}` | `11.22 €`, no error | as expected |
+| 500, no body | "Oops, something went wrong" | as expected |
+| 200, no body | "Oops, something went wrong" | **BUG:** `undefined €`, no error |
+| 200, wrong key | "Oops, something went wrong" | **BUG:** `undefined €`, no error |
+
+Tests for the two bugs are marked with `test.fail()`.
+
+## AI skill
+
+`.agents/skills/add-loan-test/SKILL.md` — instructions for an AI agent on how to add a new test
+(including a test with a mock) to this project.
+
 ## Project structure
 
 ```
@@ -22,6 +40,8 @@ pages/
   loan-details-page.ts   Loan Details page after login
 tests/
   loan-critical-path.spec.ts
+  loan-calc-mocks.spec.ts
+.agents/skills/add-loan-test/SKILL.md   AI skill for adding tests
 playwright.config.ts     baseURL, browsers (Chromium, Firefox, WebKit), reporter
 .github/workflows/playwright.yml   CI pipeline
 PROMPTS.md               prompts used while working with the AI agent

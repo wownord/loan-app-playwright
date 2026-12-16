@@ -43,3 +43,48 @@ workflow), three page objects (`SmallLoanPage`, `LoginPopup`, `LoanDetailsPage`)
 - Monthly payment is calculated by the backend (`/api/loan-calc?amount=…&period=…`), so the
   page object waits for this response instead of using fixed timeouts.
 - The tests were run in GitHub Actions; the result of the last run is green.
+
+---
+
+# Homework 21: mocks and the add-loan-test skill
+
+## 4. Task
+
+> Next homework and lecture. Finish the loan app work. Implement mocks for:
+> 500 without body; 200 without body; 200 with a wrong key name.
+> For each scenario check the UI behaviour (expected result from the contract).
+> Start waiting for the response before the action that sends the request.
+> Create a skill SKILL.md: when to use it, how to study tests, page objects and config;
+> instructions for a mock test: find the request and the contract, register the interception
+> before the request, prepare the response, check the UI, run the test.
+> Don't invent locators or expected behaviour. Apply the skill to at least one scenario.
+
+**Agent result:** asked for the HTML of the calculator with the error message, because the
+error element was not in the previously provided markup.
+
+## 5. Error state markup
+
+> Here is the outerHTML of the calculator after entering amount 0 ("Oops, something went wrong").
+
+**Agent result:** error locator `id-small-loan-calculator-field-error` added to `SmallLoanPage`,
+plus `mockLoanCalc()` and `openAndWaitForCalculation()`; skill
+`.agents/skills/add-loan-test/SKILL.md`; tests in `tests/loan-calc-mocks.spec.ts`
+created following the skill (mock 200 correct body, 500 no body, 200 no body, 200 wrong key).
+
+## 6. Local run
+
+> (output of `npx playwright test tests/loan-calc-mocks.spec.ts --project=chromium`)
+> 2 passed, 2 failed: "200 without body" and "200 with wrong key" — error element not found.
+
+**Agent result:** read `error-context.md` snapshots of the failed tests: in both cases the UI
+shows `Monthly payment undefined €` and no error message. This contradicts the contract, so the
+expected assertions were kept, both tests were marked with `test.fail()` and `// BUG:` comments.
+The skill got step 3.6 (what to do when the app does not follow the contract) and the hint to use
+`error-context.md` snapshots as a source of real locators.
+
+## Review of the agent's changes (homework 21)
+
+- Route is registered before `page.goto`; `waitForResponse` is started before the action and
+  awaited after it — no fixed timeouts.
+- The only new locator (`id-small-loan-calculator-field-error`) was taken from the provided HTML.
+- Existing critical path tests were run again together with the new ones.
