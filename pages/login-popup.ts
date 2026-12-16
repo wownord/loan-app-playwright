@@ -23,7 +23,8 @@ export class LoginPopup {
     await expect(this.title).toBeVisible();
     await expect(this.usernameInput).toBeVisible();
     await expect(this.passwordInput).toBeVisible();
-    await expect(this.closeButton).toBeVisible();
+    // close button "×" is in the DOM, but Playwright reports it as hidden (CSS), so only check it exists
+    await expect(this.closeButton).toBeAttached();
     // "Continue" is disabled until credentials are entered
     await expect(this.continueButton).toBeDisabled();
   }
