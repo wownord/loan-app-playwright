@@ -76,3 +76,13 @@ npm run report
 
 GitHub Actions (`.github/workflows/playwright.yml`) runs all tests on every push and pull request
 to `main` and uploads the HTML report as an artifact.
+
+## Fixtures (homework 23)
+
+`fixtures/loan.fixture.ts`:
+
+- `smallLoanPage` — calculator page opened with the real backend.
+- `loanCalcMock` — option with the mocked answer of `GET /api/loan-calc`; set it with `test.use({ loanCalcMock: { status, body } })`.
+- `mockedSmallLoanPage` — calculator page prepared with the backend mock from `loanCalcMock` and opened.
+
+Tests: `tests/loan-calc-fixtures.spec.ts`. UI mode: `npx playwright test --ui`.
